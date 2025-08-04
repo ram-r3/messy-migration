@@ -1,11 +1,17 @@
 import pytest
-from app import app
+# Import the app factory from the top-level app.py file
+from app import create_app
 
 @pytest.fixture
-def client():
+def app():
+    # Create a test app instance
+    app = create_app()
     app.config['TESTING'] = True
-    with app.test_client() as client:
-        yield client
+    yield app
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
 
 def test_health_check(client):
     res = client.get('/')
